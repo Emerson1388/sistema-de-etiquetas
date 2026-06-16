@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notas por Volume</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow: rgba(15, 23, 42, 0.25);
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .theme-toggle {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 8px 18px var(--shadow);
+      white-space: nowrap;
+    }
+    .theme-toggle:hover { background: var(--bg); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      min-width: 120px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--border); }
+    button.secondary:hover { background: #475569; }
+    button.danger { background: var(--danger); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .notas-list { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .empty { color: var(--muted); text-align: center; padding: 24px; }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--success);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      display: none;
+      font-weight: 500;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Notas por Volume</h1>
+        <p class="subtitle">Adicione o número da nota e quantos volumes ela terá. Depois imprima tudo de uma vez.</p>
+      </div>
+      <button type="button" id="btnTema" class="theme-toggle" aria-label="Alternar tema">🌙 Tema escuro</button>
+    </div>
+
+    <div class="card">
+      <h2>Adicionar nota</h2>
+      <div class="row">
+        <div>
+          <label for="numeroNota">Número da nota</label>
+          <input type="text" id="numeroNota" placeholder="Ex: 742">
+        </div>
+        <div>
+          <label for="qtdVolumes">Quantidade de volumes</label>
+          <input type="number" id="qtdVolumes" min="1" value="1" placeholder="Ex: 2">
+        </div>
+        <button type="button" id="btnAdicionar">Adicionar nota</button>
+      
+
+    <div class="card">
+      <h2>Resumo das notas</h2>
+      <div id="tabelaResumo">
+        <p class="empty">Defina a quantidade de volumes para começar.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Impressão</h2>
+      <div class="actions">
+        <button type="button" id="btnImprimirNotas" disabled>Etiquetas por nota</button>
+        <button type="button" class="danger" id="btnLimpar">Limpar tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const notasParaImprimir = [];
+
+    const el = (id) => document.getElementById(id);
+
+    function aplicarTema(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('temaNotasVolume', theme);
+      const btnTema = el('btnTema');
+      if (btnTema) {
+        btnTema.textContent = theme === 'light' ? '☀️ Tema claro' : '🌙 Tema escuro';
+      }
+    }
+
+    function alternarTema() {
+      const temaAtual = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      aplicarTema(temaAtual);
+    }
+
+    const temaSalvo = localStorage.getItem('temaNotasVolume');
+    aplicarTema(temaSalvo === 'light' ? 'light' : 'dark');
+
+    function toast(msg) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3000);
+    }
+
+    function totalNotas() {
+      return notasParaImprimir.reduce((s, item) => s + item.totalVolumes, 0);
+    }
+
+    function atualizarTabela() {
+      const div = el("tabelaResumo");
+      const total = totalNotas();
+
+      if (notasParaImprimir.length === 0) {
+        div.innerHTML = '<p class="empty">Adicione uma nota para começar a montar as etiquetas.</p>';
+        el("btnImprimirNotas").disabled = true;
+        return;
+      }
+
+      let html = `<table>
+        <thead><tr><th>Nota</th><th>Volumes</th><th>Pré-visualização</th></tr></thead><tbody>`;
+
+      notasParaImprimir.forEach((item) => {
+        const preview = Array.from({ length: item.totalVolumes }, (_, i) => `${item.numero} ${i + 1}/${item.totalVolumes}`).join(" • ");
+        html += `<tr>
+          <td><span class="badge">NF ${item.numero}</span></td>
+          <td><strong>${item.totalVolumes}</strong> volume(s)</td>
+          <td><span class="notas-list">${preview}</span></td>
+        </tr>`;
+      });
+
+      html += `</tbody></table><p class="subtitle" style="margin-top:10px;">Total de etiquetas: <strong>${total}</strong>.</p>`;
+      div.innerHTML = html;
+      el("btnImprimirNotas").disabled = total === 0;
+    }
+
+    el("btnAdicionar").addEventListener("click", () => {
+      const numero = el("numeroNota").value.trim();
+      const totalVolumes = parseInt(el("qtdVolumes").value, 10);
+
+      if (!numero) {
+        alert("Informe o número da nota.");
+        return;
+      }
+      if (!totalVolumes || totalVolumes < 1) {
+        alert("Informe a quantidade de volumes maior que zero.");
+        return;
+      }
+
+      notasParaImprimir.push({ numero, totalVolumes });
+      el("numeroNota").value = "";
+      el("qtdVolumes").value = "1";
+      el("numeroNota").focus();
+      atualizarTabela();
+      toast(`Nota ${numero} adicionada com ${totalVolumes} volume(s).`);
+    });
+
+    el("numeroNota").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        el("btnAdicionar").click();
+      }
+    });
+
+    el("qtdVolumes").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        el("btnAdicionar").click();
+      }
+    });
+
+    el("btnTema").addEventListener("click", alternarTema);
+
+    atualizarTabela();
+
+    function abrirImpressao(html) {
+      const w = window.open("", "_blank");
+      w.document.write(html);
+      w.document.close();
+    }
+
+    let htmlLogo = `<div class="etiqueta-cabecalho"><img class="logo" src="imagem/logo.png.png" alt="Logo"><div class="cnpj">CNPJ 30.994.121/0001-67</div></div>`;
+
+    function carregarLogo() {
+      return htmlLogo;
+    }
+
+    function htmlEtiquetas(titulo, blocos) {
+      return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo}</title>
+<style>
+@page { size: A4; margin: 10mm; }
+* { box-sizing: border-box; }
+body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 8mm; }
+.grid { display: flex; flex-wrap: wrap; gap: 4mm; }
+.etiqueta {
+  width: 100mm; height: 80mm; border: 4px solid #000; border-radius: 3mm;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  page-break-inside: avoid; padding: 4mm 5mm 5mm; overflow: hidden;
+}
+.etiqueta-cabecalho { width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 4mm; }
+.logo { display: block; width: 80mm; max-height: 40mm; object-fit: contain; object-position: center top; }
+.cnpj { margin-top: 1.5mm; font-size: 8pt; color: #333; text-align: center; }
+.etiqueta-rodape { width: 100%; text-align: center; margin-top: auto; padding-top: 2mm; }
+.nota-fiscal { font-size: 17pt; font-weight: bold; line-height: 1.15; }
+.volume-info { font-size: 22pt; font-weight: bold; line-height: 1.15; margin-top: 2mm; }
+.info-secundaria { font-size: 11pt; margin-top: 1.5mm; color: #333; }
+@media print { body { padding: 0; } .no-print { display: none; } }
+</style></head><body>
+<p class="no-print" style="font-size:11pt;color:#444;">Confirme a impressão na janela seguinte.</p>
+<div class="grid">${blocos}</div>
+<script>window.onload = function() { window.print(); };<\/script>
+</body></html>`;
+    }
+
+    el("btnImprimirNotas").addEventListener("click", async () => {
+      if (notasParaImprimir.length === 0) {
+        alert("Adicione pelo menos uma nota antes de imprimir.");
+        return;
+      }
+
+      const logo = await carregarLogo();
+      let blocos = "";
+
+      notasParaImprimir.forEach((item) => {
+        for (let v = 1; v <= item.totalVolumes; v++) {
+          blocos += `<div class="etiqueta etiqueta-nota">${logo}<div class="etiqueta-rodape"><div class="nota-fiscal">NF ${item.numero}</div><div class="volume-info">VOLUME ${v}/${item.totalVolumes}</div></div></div>`;
+        }
+      });
+
+      abrirImpressao(htmlEtiquetas("Etiquetas por nota", blocos));
+    });
+
+    el("btnLimpar").addEventListener("click", () => {
+      if (!confirm("Limpar todas as notas adicionadas?")) return;
+      notasParaImprimir.length = 0;
+      el("qtdVolumes").value = "1";
+      el("numeroNota").value = "";
+      atualizarTabela();
+      toast("Lista limpa.");
+    });
+  </script>
+</body>
+</html>
